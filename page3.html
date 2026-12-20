@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bouncing Phone</title>
+  <style>
+    :root {
+      --phone-width: 220px;
+      --phone-height: 440px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 50% 20%, #4055a2 0, #1b2551 34%, #080d20 100%);
+      font-family: Arial, sans-serif;
+    }
+
+    .arena {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .phone {
+      position: absolute;
+      width: var(--phone-width);
+      height: var(--phone-height);
+      padding: 9px;
+      border-radius: 34px;
+      background: linear-gradient(145deg, #626873, #15171c 38%, #050505 70%, #4b4f57);
+      border: 2px solid #777b83;
+      box-shadow:
+        0 24px 40px rgba(0, 0, 0, 0.55),
+        inset 0 0 0 2px #20232a,
+        inset 0 0 12px rgba(255, 255, 255, 0.12);
+      will-change: left, top, transform;
+    }
+
+    .screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 26px;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.18), transparent 28%),
+        linear-gradient(160deg, #ff5d9e 0%, #a64ed8 42%, #4b61d1 72%, #0cc8bd 100%);
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .screen::before,
+    .screen::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(1px);
+    }
+
+    .screen::before {
+      width: 180px;
+      height: 180px;
+      right: -70px;
+      bottom: 45px;
+      background: rgba(255, 190, 80, 0.55);
+    }
+
+    .screen::after {
+      width: 150px;
+      height: 150px;
+      left: -65px;
+      bottom: -40px;
+      background: rgba(73, 231, 223, 0.48);
+    }
+
+    .notch {
+      position: absolute;
+      z-index: 3;
+      top: 8px;
+      left: 50%;
+      width: 92px;
+      height: 22px;
+      transform: translateX(-50%);
+      border-radius: 0 0 14px 14px;
+      background: #08090b;
+    }
+
+    .notch::after {
+      content: "";
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      right: 12px;
+      top: 7px;
+      border-radius: 50%;
+      background: #17283f;
+      box-shadow: inset 0 0 2px #8290a2;
+    }
+
+    .time {
+      position: absolute;
+      z-index: 2;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: white;
+      font-size: 56px;
+      font-weight: 700;
+      letter-spacing: -4px;
+      text-shadow: 0 3px 14px rgba(20, 20, 50, 0.25);
+    }
+
+    .date {
+      position: absolute;
+      z-index: 2;
+      top: 94px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255,255,255,.92);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .dock {
+      position: absolute;
+      z-index: 4;
+      left: 13px;
+      right: 13px;
+      bottom: 12px;
+      height: 70px;
+      border-radius: 22px;
+      background: rgba(255,255,255,.18);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,.28);
+    }
+
+    .button {
+      position: absolute;
+      width: 4px;
+      background: linear-gradient(#777c85, #2a2d32);
+      border-radius: 3px;
+    }
+
+    .button.left { left: -6px; top: 95px; height: 75px; }
+
+    .shadow {
+      position: absolute;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.48);
+      filter: blur(9px);
+      pointer-events: none;
+      will-change: left, width, opacity;
+    }
+
+    @media (max-width: 600px) {
+      :root { --phone-width: 170px; --phone-height: 340px; }
+      .time { font-size: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="arena" id="arena">
+    <div class="shadow" id="shadow"></div>
+    <section class="phone" id="phone" aria-label="Bouncing phone">
+      <div class="button left"></div>
+      <div class="screen">
+        <div class="notch"></div>
+        <div class="time" id="time">10:24</div>
+        <div class="date" id="date">Monday, June 16</div>
+        <div class="dock"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const arena = document.getElementById('arena');
+    const phone = document.getElementById('phone');
+    const shadow = document.getElementById('shadow');
+
+    let x = innerWidth * 0.5;
+    let y = innerHeight * 0.3;
+    let vx = 4.1;
+    let vy = 2.5;
+    let last = performance.now();
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('time').textContent = now.toLocaleTimeString([], {
+        hour: '2-digit', minute: '2-digit', hour12: false
+      });
+      document.getElementById('date').textContent = now.toLocaleDateString([], {
+        weekday: 'long', month: 'long', day: 'numeric'
+      });
+    }
+
+    function animate(now) {
+      const dt = Math.min((now - last) / 16.667, 2);
+      last = now;
+
+      const w = phone.offsetWidth;
+      const h = phone.offsetHeight;
+      x += vx * dt;
+      y += vy * dt;
+
+      if (x <= 0) { x = 0; vx = Math.abs(vx); }
+      if (x + w >= innerWidth) { x = innerWidth - w; vx = -Math.abs(vx); }
+      if (y <= 0) { y = 0; vy = Math.abs(vy); }
+      if (y + h >= innerHeight) { y = innerHeight - h; vy = -Math.abs(vy); }
+
+      const speed = Math.hypot(vx, vy);
+      const angle = (x / Math.max(innerWidth - w, 1)) * 18 - 9;
+      phone.style.left = x + 'px';
+      phone.style.top = y + 'px';
+      phone.style.transform = `rotate(${angle}deg)`;
+
+      const floorDistance = innerHeight - (y + h);
+      const floorRatio = Math.max(0, 1 - floorDistance / 180);
+      shadow.style.left = (x + w * 0.18) + 'px';
+      shadow.style.top = (innerHeight - 18) + 'px';
+      shadow.style.width = (w * (0.64 - floorRatio * 0.22)) + 'px';
+      shadow.style.opacity = String(0.15 + floorRatio * 0.55);
+
+      requestAnimationFrame(animate);
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

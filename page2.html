@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DVD Screensaver</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      background: #050505;
+    }
+
+    #dvd {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 180px;
+      height: auto;
+      filter: drop-shadow(0 0 12px currentColor);
+      will-change: transform;
+      color: #ff2f92;
+    }
+
+    #dvd path,
+    #dvd ellipse {
+      fill: currentColor;
+    }
+  </style>
+</head>
+<body>
+  <svg id="dvd" viewBox="0 0 260 115" aria-label="DVD logo">
+    <ellipse cx="130" cy="78" rx="112" ry="25" fill="none" stroke="currentColor" stroke-width="8"/>
+    <path d="M14 12h42l24 58 18-58h36l-32 78h-48zM128 12h39l33 78h-40l-4-12h-31l-5 12H82zm15 46h18l-8-23zM207 12h44l-29 70h-40z"/>
+  </svg>
+
+  <script>
+    const dvd = document.getElementById('dvd');
+    const colors = ['#ff2f92', '#42a5f5', '#66bb6a', '#ffee58', '#ab47bc', '#ff7043', '#26c6da'];
+
+    let x = 40;
+    let y = 40;
+    let dx = 3.2;
+    let dy = 2.6;
+
+    function animate() {
+      const maxX = window.innerWidth - dvd.offsetWidth;
+      const maxY = window.innerHeight - dvd.offsetHeight;
+
+      x += dx;
+      y += dy;
+
+      if (x <= 0 || x >= maxX) {
+        dx *= -1;
+        x = Math.max(0, Math.min(x, maxX));
+        dvd.style.color = colors[Math.floor(Math.random() * colors.length)];
+      }
+
+      if (y <= 0 || y >= maxY) {
+        dy *= -1;
+        y = Math.max(0, Math.min(y, maxY));
+        dvd.style.color = colors[Math.floor(Math.random() * colors.length)];
+      }
+
+      dvd.style.transform = `translate(${x}px, ${y}px)`;
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
