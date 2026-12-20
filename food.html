@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Food Wall Bounce</title>
+	<style>
+		body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #18251f; color: white; font: 16px system-ui, sans-serif; }
+		main { width: min(92vw, 640px); text-align: center; }
+		canvas { width: 100%; display: block; border: 3px solid #8aab8f; border-radius: 12px; background: #263d31; }
+	</style>
+</head>
+<body>
+	<main>
+		<h1>Food Wall Bounce</h1>
+		<p>Every time the food touches a wall, it changes.</p>
+		<canvas id="game" width="640" height="380" aria-label="Food bouncing and changing when it hits a wall"></canvas>
+	</main>
+	<script>
+		const canvas = document.getElementById('game');
+		const ctx = canvas.getContext('2d');
+		const foods = ['🍎', '🍋', '🍇', '🍊', '🥝', '🍓', '🍉'];
+		const ball = { x: 90, y: 90, radius: 24, vx: 3, vy: 2.4, food: 0 };
+
+		function animate() {
+			ball.x += ball.vx;
+			ball.y += ball.vy;
+			let hitWall = false;
+
+			if (ball.x - ball.radius <= 0 || ball.x + ball.radius >= canvas.width) {
+				ball.vx *= -1;
+				ball.x = Math.max(ball.radius, Math.min(canvas.width - ball.radius, ball.x));
+				hitWall = true;
+			}
+			if (ball.y - ball.radius <= 0 || ball.y + ball.radius >= canvas.height) {
+				ball.vy *= -1;
+				ball.y = Math.max(ball.radius, Math.min(canvas.height - ball.radius, ball.y));
+				hitWall = true;
+			}
+			if (hitWall) ball.food = (ball.food + 1) % foods.length;
+
+			ctx.clearRect(0, 0, canvas.width, canvas.height);
+			ctx.font = '44px sans-serif';
+			ctx.textAlign = 'center';
+			ctx.textBaseline = 'middle';
+			ctx.fillText(foods[ball.food], ball.x, ball.y);
+			requestAnimationFrame(animate);
+		}
+		requestAnimationFrame(animate);
+	</script>
+</body>
+</html>
